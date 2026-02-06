@@ -215,7 +215,7 @@ export async function apply(ctx: Context, config: Config) {
             return dedent`
               获取 B50 时出现错误: 
               ${e.response.data.message}
-              请检查用户是否在 ${ctx.maimai.preferred.name} 上绑定或用户名是否正确
+              请检查用户的QQ号是否在 ${ctx.maimai.preferred.name} 上绑定或用户名是否正确
           `;
           }
         }
