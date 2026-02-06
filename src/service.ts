@@ -10,15 +10,20 @@ import { Config } from './index';
 import koaSend from 'koa-send'
 import type { } from '@koishijs/plugin-server'
 
+interface MaimaiAlias {
+  id?: number;
+  alias: string;
+  song_id: string;
+}
+
 export class Maimai extends Service {
-  static inject = ['puppeteer', 'server'];
+  static inject = ['database', 'puppeteer', 'server'];
   logger: Logger;
   // zetarakuData: {
   //   songs: Zetaraku.MaimaiDX.Music[]
   // } = { songs: [] }
   music: DataSource.MaimaiDX.Music[] = [];
   dfHttp: Quester;
-  idAlias: Record<string, string[]> = {};
   config: Config;
   assetBase: string;
   assetPrefix: string;
@@ -96,19 +101,10 @@ export class Maimai extends Service {
     // this.final = []
     this.music = await this.musicInfo();
 
-    // for (const ztMusic of this.zetarakuData.songs) {
-    //   if (ztMusic.sheets.length > 5) { // dx and std
-    //     let objStd = { ...ztMusic, sheets: ztMusic.sheets.filter(v => v.type === "std") }
-    //     let objDx = { ...ztMusic, sheets: ztMusic.sheets.filter(v => v.type === "dx") }
-    //     this.final.push(this.toDivingFishData(objStd))
-    //     this.final.push(this.toDivingFishData(objDx))
-    //   } else {
-    //     this.final.push(this.toDivingFishData(ztMusic))
-    //   }
-    // }
-    // this.final = this.final.filter(v => v.type !== 'utage')
-    // alias -> id[]
-    let idAlias: Dict<string[]> = {};
+    // 清空现有别名数据
+    await this.ctx.database.remove('maimai_alias', {});
+
+    // 获取并存储 xray 别名
     try {
       this.logger.info('fetching data from xray alias');
       const alias = await this.ctx.http.get<{
@@ -116,30 +112,44 @@ export class Maimai extends Service {
       }>(this.ctx.config.xray_alias);
       for (const key of Object.keys(alias)) {
         for (const songAlias of alias[key]) {
-          idAlias[songAlias] ||= []
-          idAlias[songAlias].push(key)
+          await this.ctx.database.create('maimai_alias', {
+            alias: songAlias,
+            song_id: key
+          });
         }
       }
     } catch (e) {
       this.logger.error(e);
     }
+
+    // 获取并存储 yuzuai 别名
     try {
       this.logger.info('fetching data from yuzuai alias')
-      let tmp = await this.ctx.http.get<{
-        [key: string]: { Name: string; Alias: string[] }
+      let response = await this.ctx.http.get<{
+        code: number;
+        content: { Name: string; Alias: string[]; IsVotable: boolean }[]
       }>(this.config.yuzuai_alias)
-      for (const key of Object.keys(tmp)) {
-        if (tmp[key].Alias.length) {
-          for (const alias of tmp[key].Alias.filter(al => al !== tmp[key].Name)) {
-            idAlias[alias] ||= []
-            idAlias[alias].push(key)
+
+      if(response.code === 0 && response.content) {
+        for(const item of response.content) {
+          if(item.Alias.length) {
+            // 根据歌曲名称找到对应的歌曲ID
+            const matchedSongs = this.music.filter(song => song.title.toLowerCase() === item.Name.toLowerCase());
+            for(const song of matchedSongs) {
+              for(const alias of item.Alias.filter(al => al !== item.Name)) {
+                await this.ctx.database.create('maimai_alias', {
+                  alias: alias,
+                  song_id: song.id.toString()
+                });
+              }
+            }
           }
         }
       }
     } catch (e) {
       this.logger.error(e)
     }
-    this.idAlias = idAlias;
+    
     this.logger.info('finished');
   }
 
@@ -163,7 +173,7 @@ export class Maimai extends Service {
   }
 
 
-  getPotentialSong(name: string) {
+  async getPotentialSong(name: string) {
     name = name.toString();
     // ! 注意 dx sd
     // 颜色开头去掉匹配? TODO
@@ -172,7 +182,7 @@ export class Maimai extends Service {
     // 别名匹配
     // 别名匹配: 有别名, 也有完整的歌包含此关键词(len>=2) TODO
     // 搜索匹配
-    const { music, idAlias } = this;
+    const { music } = this;
     let result: DataSource.MaimaiDX.Music[] = [];
     const fullMatch = music.filter(v => v.title === name);
     if (fullMatch.length) {
@@ -181,9 +191,11 @@ export class Maimai extends Service {
     if (/^-?\d+$/.test(name) && music.find(v => v.id.toString() === name)) {
       result.push(music.find(v => v.id.toString() === name));
     } else {
-      if (idAlias[name]?.length) {
+      // 从数据库查询别名
+      const aliasRecords = await this.ctx.database.get('maimai_alias', { alias: name });
+      if (aliasRecords?.length) {
         result = [...result,
-        ...idAlias[name].filter(v => /^-?\d+$/.test(v)).map(v => music.find(song => +v === song.id))
+        ...aliasRecords.filter(v => /^-?\d+$/.test(v.song_id)).map(v => music.find(song => +v.song_id === song.id))
         ];
       }
       // if (nameAlias[name]) {
