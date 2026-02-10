@@ -1,7 +1,7 @@
 {
-  "name": "koishi-plugin-maimai",
+  "name": "@mqn00/koishi-plugin-maimai",
   "description": "舞萌 DX 功能插件",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "main": "lib/index.js",
   "typings": "lib/index.d.ts",
   "files": [
@@ -12,8 +12,17 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/koishijs/koishi-plugin-maimai.git"
+    "url": "git+https://github.com/mqnu00/koishi-plugin-maimai.git"
   },
+  "author": {
+    "email": "647983952@qq.com",
+    "name": "mqnu00",
+    "url": "https://github.com/mqnu00"
+  },
+  "contributors": [
+    "XxLittleCxX <26459759+XxLittleCxX@users.noreply.github.com>",
+    "mqnu00 <647983952@qq.com>"
+  ],
   "keywords": [
     "chatbot",
     "koishi",

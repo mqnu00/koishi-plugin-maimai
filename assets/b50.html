@@ -38,92 +38,94 @@
         }
 
         #app {
-            height: 1430px;
-            width: 1310px;
+            background-image: url("");
+            min-height: 1000px;
+            min-width: 1310px;
             position: relative;
             padding-left: 20px;
         }
 
         .card {
-            position: relative;
-            background-position: center;
-            background-size: cover;
-            width: 200px;
+            display: flex;
+            align-items: center;
+            width: 300px;
             height: 120px;
             box-shadow: 2px 2px rgba(0, 0, 0, 0.2);
+            background: white;
+            overflow: hidden;
+        }
+
+        .cover-container {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+        }
+
+        .cover-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .song-info {
+            flex: 1;
+            padding: 10px;
+            position: relative;
         }
 
         .rank {
-            top: -12px;
-            left: -5px;
+            position: absolute;
+            top: -8px;
+            right: -8px;
             font-family: Impact;
-            font-size: 24px;
+            font-size: 20px;
             -webkit-text-stroke: 1px #fff;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
         }
 
         .song-title {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            top: 16px;
-            left: 10px;
-            width: calc(200px - 2 * 10px);
             font-size: 18px;
-        }
-
-        .cover-mask {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            background: #ffffff80;
-            z-index: 0;
-        }
-
-        .card p,
-        .card img {
-            z-index: 100;
-        }
-
-        .card * {
-            position: absolute
-        }
-
-        .text-shadow {
-            text-shadow: 2px 2px rgba(0, 0, 0, 0.2);
+            margin-bottom: 5px;
         }
 
         .achievements {
-            top: 40px;
-            left: 10px;
             font-size: 16px;
+            margin: 3px 0;
         }
 
         .rate {
-            top: 62px;
-            left: 10px;
-            font-size: 20px;
+            font-size: 18px;
             text-transform: uppercase;
+            margin: 3px 0;
         }
 
         .level {
-            top: 92px;
-            left: 10px;
             font-size: 14px;
+            margin: 3px 0;
         }
 
-        .card img {
+        .type-icon {
             width: 72px;
             height: 24px;
-            top: -12px;
-            left: 130px;
+            margin-bottom: 5px;
         }
 
         .container {
             margin-top: 15px;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            row-gap: calc(135px - 120px);
-            width: 1050px;
+            gap: 15px;
+            width: 100%;
         }
 
         .info {
@@ -135,55 +137,109 @@
         .info p {
             padding-bottom: 8px;
         }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            margin: 5px 0;
+            font-size: 32px;
+        }
+        
+        .header h2 {
+            margin: 10px 0;
+        }
+        
+        .suggestions {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .suggestion-section {
+            text-align: left;
+        }
+        
+        .suggestion-section h3 {
+            margin: 10px 0;
+        }
+        
+        .song-type {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-family: Impact;
+            font-size: 20px;
+            -webkit-text-stroke: 1px #fff;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
     </style>
 </head>
 
 <body>
     <div id="app">
+        <div class="header">
+            <div class="suggestions">
+                <div class="suggestion-section">
+                    <h2>RATING DETAIL OF</h2>
+                    <h1>{{resp?.name ?? ""}}</h1>
+                    <h2>RATING</h2>
+                    <h1>{{resp?.rating}}</h1>
+                </div>
+                <div class="suggestion-section">
+                    <h3>B35 推分</h3>
+                    <p v-for="item in suggestions.b35" style="font-size: 28px">{{item}}</p>
+                </div>
+                <div class="suggestion-section">
+                    <h3>B15 推分</h3>
+                    <p v-for="item in suggestions.b15" style="font-size: 28px">{{item}}</p>
+                </div>
+            </div>
+        </div>
         <p style="margin-top: 10px;">B35</p>
         <div class="container" v-if="resp?.standard">
-            <div v-for="(v,i) in resp.standard" class="card"
-                :style="{backgroundImage: `url('${assetBase}maimaidx/covers/${v.id}.png')`}">
-                <img
-                    :src="v.type === 'dx' ? './UI_TTR_Infoicon_DeluxeMode.png' : './UI_TTR_Infoicon_StandardMode.png'" />
-                <div class="cover-mask"></div>
-                <p class="rank text-shadow">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
-                <p class="song-title">{{v.song_name}}</p>
-                <p class="achievements">{{v.achievements}}%</p>
-                <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
-                <p style="text-shadow: 1px 1px black" class="level text-shadow"
-                    :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
-                </p>
+            <div v-for="(v,i) in resp.standard" class="card">
+                <div class="cover-container">
+                    <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" />
+                </div>
+                <div class="song-info">
+                    <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
+                    <p class="song-title">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
+                    <p class="song-title">{{v.song_name}}</p>
+                    <p class="achievements">{{v.achievements}}%</p>
+                    <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
+                    <p style="text-shadow: 1px 1px black" class="level text-shadow"
+                        :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
+                    </p>
+                </div>
             </div>
         </div>
         <p style="margin-top: 10px;">B15</p>
         <div class="container" v-if="resp?.dx">
-            <div v-for="(v,i) in resp.dx" class="card"
-                :style="{backgroundImage: `url('${assetBase}maimaidx/covers/${v.id}.png')`}">
-                <img
-                    :src="v.type === 'dx' ? './UI_TTR_Infoicon_DeluxeMode.png' : './UI_TTR_Infoicon_StandardMode.png'" />
-                <div class="cover-mask"></div>
-                <p class="rank text-shadow">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
-                <p class="song-title">{{v.song_name}}</p>
-                <p class="achievements">{{v.achievements}}%</p>
-                <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
-                <p style="text-shadow: 1px 1px black" class="level text-shadow"
-                    :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
-                </p>
+            <div v-for="(v,i) in resp.dx" class="card">
+                <div class="cover-container">
+                    <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" />
+                </div>
+                <div class="song-info">
+                    <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
+                    <p class="song-title">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
+                    <p class="song-title">{{v.song_name}}</p>
+                    <p class="achievements">{{v.achievements}}%</p>
+                    <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
+                    <p style="text-shadow: 1px 1px black" class="level text-shadow"
+                        :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
+                    </p>
+                </div>
             </div>
         </div>
-        <p class="info" style="left: 1090px; top: 40px">RATING DETAIL OF</p>
-        <p class="info" style="font-size: 32px;left: 1090px; top: 65px">{{resp?.name ?? ""}}</p>
-        <p class="info" style="left: 1090px; top: 120px">RATING</p>
-        <p class="info" style="font-size: 32px;left: 1090px; top: 140px">{{resp?.rating}}</p>
-        <div class="info" style="left:1090px; top: 250px">
-            <p style="padding-bottom: 16px">B35 推分</p>
-            <p v-for="item in suggestions.b35" style="font-size: 28px">{{item}}</p>
-            <p style="padding: 16px 0">B15 推分</p>
-            <p v-for="item in suggestions.b15" style="font-size: 28px">{{item}}</p>
-        </div>
-        <!-- <p class="info" style="left: 1090px; top: 1330px">DATA FROM</p>
-        <p class="info" style="font-size: 28px;left: 1090px; top: 1355px">{{dataFrom}}</p> -->
     </div>
     <script type="importmap">
         {

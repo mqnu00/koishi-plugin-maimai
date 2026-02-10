@@ -6,7 +6,18 @@ import { resolve } from 'path';
 import { DataSource, calcRating, ratingTable } from './source/base';
 import { Maimai } from './service';
 export const name = 'maimai'
+export const using = ['database', 'puppeteer', 'server']
 export * from './types'
+
+declare module 'koishi' {
+  interface Tables {
+    maimai_alias: {
+      id: number
+      alias: string
+      song_id: string
+    }
+  }
+}
 
 export interface Config {
   yuzuai_alias: string
@@ -38,13 +49,13 @@ export const Config: Schema<Config> = Schema.object({
     Schema.const('df').description('水鱼查分器'),
   ]).role('radio').description('首选 API').default('lxns'),
   xray_alias: Schema.string().role('link').default('https://download.fanyu.site/maimai/alias.json').hidden(),
-  yuzuai_alias: Schema.string().role('link').default('https://api.yuzuchan.moe/maimaidx/maimaidxalias').hidden(),
+  yuzuai_alias: Schema.string().role('link').default('https://www.yuzuchan.moe/api/maimaidx/maimaidxalias').hidden(),
   dev: Schema.boolean().default(false).hidden(),
   quester: Quester.Config
 })
 
 
-export const inject = ['puppeteer']
+export const inject = ['database', 'puppeteer', 'server']
 
 declare module 'koishi' {
   interface Context {
@@ -55,6 +66,19 @@ declare module 'koishi' {
 export * from './source/base'
 
 export async function apply(ctx: Context, config: Config) {
+  // 定义 maimai_alias 表结构
+  ctx.database.extend('maimai_alias', {
+    id: 'integer',
+    alias: 'string',
+    song_id: {
+      nullable: false,
+      type: 'string',
+    },
+  }, {
+    primary: 'id',
+    autoInc: true,
+  });
+
   ctx.plugin(Maimai, config)
   ctx.inject(['maimai'], async (ctx) => {
     ctx.command('maimaidx.song-search <name:text>', '搜歌')
@@ -65,7 +89,7 @@ export async function apply(ctx: Context, config: Config) {
       .action(async ({ session }, name) => {
         if (session.quote) return ''
         if (!name) return ''
-        let result = ctx.maimai.getPotentialSong(name.trim())
+        let result = await ctx.maimai.getPotentialSong(name.trim())
         if (name.trim().match(/^#\d+/)) {
           const matched = parseInt(name.trim().match(/^#(\d+)/)[1])
           if (matched >= 1 && matched <= 35) {
@@ -133,7 +157,7 @@ export async function apply(ctx: Context, config: Config) {
       .option('user', '-u [username:string] 用户名/好友码')
       .option('qid', '--qid [qid:string] QQ')
       .action(async ({ options, session }, name) => {
-        let result = ctx.maimai.getPotentialSong(name)
+        let result = await ctx.maimai.getPotentialSong(name)
         if (!result.length) {
           return '妹这样的歌啊';
         }
@@ -191,7 +215,7 @@ export async function apply(ctx: Context, config: Config) {
             return dedent`
               获取 B50 时出现错误: 
               ${e.response.data.message}
-              请检查用户是否在 ${ctx.maimai.preferred.name} 上绑定或用户名是否正确
+              请检查用户的QQ号是否在 ${ctx.maimai.preferred.name} 上绑定或用户名是否正确
           `;
           }
         }
@@ -248,17 +272,23 @@ export async function apply(ctx: Context, config: Config) {
       .alias('查询别名')
       .action(async ({ }, name) => {
         if (!name) return `请在指令后加入要查询的别名, 例: /查询别名 弱虫`
-        let result = ctx.maimai.getPotentialSong(name)
+        let result = await ctx.maimai.getPotentialSong(name)
         if (!result.length) {
           return '妹这样的歌啊';
         }
         const [song] = result
-        let aliases = []
-        for (const key of Object.keys(ctx.maimai.idAlias)) {
-          if (ctx.maimai.idAlias[key].includes(song.id.toString())) {
-            aliases.push(key)
-          }
+        if (!song) return '妹这样的歌啊';
+        
+        // 从数据库查询该歌曲的所有别名
+        const aliasRecords = await ctx.database.get('maimai_alias', { 
+          song_id: song.id.toString() 
+        });
+        
+        if (!aliasRecords.length) {
+          return '没有找到相关别名';
         }
+        
+        const aliases = aliasRecords.map(record => record.alias);
         return aliases.join("\n")
       })
 
