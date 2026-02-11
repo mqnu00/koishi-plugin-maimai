@@ -22,8 +22,10 @@
         }
 
         body {
-            background: #eee;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 18px;
+            min-height: 100vh;
+            margin: 0;
         }
 
         html,
@@ -38,11 +40,16 @@
         }
 
         #app {
-            background-image: url("");
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             min-height: 1000px;
             min-width: 1310px;
             position: relative;
-            padding-left: 20px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
 
         .card {
@@ -50,9 +57,13 @@
             align-items: center;
             width: 300px;
             height: 120px;
-            box-shadow: 2px 2px rgba(0, 0, 0, 0.2);
-            background: white;
-            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            overflow: visible;
         }
 
         .cover-container {
@@ -69,18 +80,22 @@
 
         .song-info {
             flex: 1;
-            padding: 10px;
+            padding: 10px 50px 10px 10px; /* 右侧留出空间给标识 */
             position: relative;
+            width: 170px;
         }
 
         .rank {
             position: absolute;
             top: -8px;
             right: -8px;
-            font-family: Impact;
-            font-size: 20px;
+            font-family: Impact, sans-serif;
+            font-size: 18px;
+            font-weight: bold;
             -webkit-text-stroke: 1px #fff;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-radius: 50%;
             width: 40px;
             height: 40px;
@@ -88,6 +103,9 @@
             align-items: center;
             justify-content: center;
             z-index: 10;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s ease;
         }
 
         .song-title {
@@ -96,6 +114,7 @@
             white-space: nowrap;
             font-size: 18px;
             margin-bottom: 5px;
+            width: 100%;
         }
 
         .achievements {
@@ -112,6 +131,12 @@
         .level {
             font-size: 14px;
             margin: 3px 0;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
         }
 
         .type-icon {
@@ -126,6 +151,7 @@
             grid-template-columns: repeat(5, 1fr);
             gap: 15px;
             width: 100%;
+            padding: 10px;
         }
 
         .info {
@@ -145,41 +171,60 @@
         .header h1 {
             margin: 5px 0;
             font-size: 32px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
         }
-        
+
         .header h2 {
             margin: 10px 0;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
         
         .suggestions {
             display: flex;
             justify-content: space-around;
             margin-top: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
-        
+
         .suggestion-section {
             text-align: left;
         }
-        
+
         .suggestion-section h3 {
             margin: 10px 0;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
         
         .song-type {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            font-family: Impact;
-            font-size: 20px;
+            position: fixed;
+            top: -15px;
+            right: -15px;
+            font-family: Impact, sans-serif;
+            font-size: 12px;
             -webkit-text-stroke: 1px #fff;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 30px;
+            height: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 10;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
     </style>
 </head>
@@ -204,40 +249,40 @@
                 </div>
             </div>
         </div>
-        <p style="margin-top: 10px;">B35</p>
+        <p style="margin-top: 10px;">B35 {{ resp.standard.reduce((sum, item) => sum + item.dx_rating, 0) }}</p>
         <div class="container" v-if="resp?.standard">
-            <div v-for="(v,i) in resp.standard" class="card">
+            <div v-for="(v,i) in resp.standard" class="card" :style="{'background-color': DIFF_COLORS[v.level_index]}">
                 <div class="cover-container">
                     <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" />
                 </div>
                 <div class="song-info">
-                    <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
                     <p class="song-title">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
-                    <p class="song-title">{{v.song_name}}</p>
-                    <p class="achievements">{{v.achievements}}%</p>
+                    <p class="song-title">{{v.song_name}} {{v.achievements}}%</p>
+                    <!-- <p class="achievements"></p> -->
                     <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
                     <p style="text-shadow: 1px 1px black" class="level text-shadow"
                         :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
                     </p>
                 </div>
+                <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
             </div>
         </div>
-        <p style="margin-top: 10px;">B15</p>
+        <p style="margin-top: 10px;">B15 {{ resp.dx.reduce((sum, item) => sum + item.dx_rating, 0) }}</p>
         <div class="container" v-if="resp?.dx">
-            <div v-for="(v,i) in resp.dx" class="card">
+            <div v-for="(v,i) in resp.dx" class="card" :style="{'background-color': DIFF_COLORS[v.level_index]}">
                 <div class="cover-container">
                     <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" />
                 </div>
                 <div class="song-info">
-                    <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
                     <p class="song-title">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
-                    <p class="song-title">{{v.song_name}}</p>
-                    <p class="achievements">{{v.achievements}}%</p>
+                    <p class="song-title">{{v.song_name}} {{v.achievements}}%</p>
+                    <!-- <p class="achievements"></p> -->
                     <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
                     <p style="text-shadow: 1px 1px black" class="level text-shadow"
                         :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
                     </p>
                 </div>
+                <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
             </div>
         </div>
     </div>
