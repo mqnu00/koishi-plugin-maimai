@@ -323,107 +323,114 @@ export class Maimai extends Service {
       const filename = koaCtx.request.url.slice(`/${this.assetPrefix}/maimaidx/assets`.length);
       
       // 检查是否请求的是 b50.html
-      if (filename === '/b50.html') {
-        // 准备测试数据
-        const mockUserData = {
-          name: "测试用户",
-          rating: 15865,
-          friend_code: 1234567890,
-          standard_total: 7850.5,
-          dx_total: 8015.0,
-          standard: [
-            {
-              id: 1001,
-              song_name: "FOUR DIMENSIONS",
-              level: "13",
-              level_index: 3,
-              achievements: 100.5,
-              fc: "FC+",
-              fs: "FS+",
-              dx_score: 2850,
-              dx_rating: 22.4,
-              rate: "SSS+",
-              type: "standard"
-            },
-            {
-              id: 1002,
-              song_name: "INTERNET OVERDOSE",
-              level: "14",
-              level_index: 4,
-              achievements: 100.8,
-              fc: "AP",
-              fs: "FSDX",
-              dx_score: 3200,
-              dx_rating: 24.1,
-              rate: "SSS+",
-              type: "dx"
-            }
-          ],
-          dx: [
-            {
-              id: 1003,
-              song_name: "INTERNET YAMERO",
-              level: "14+",
-              level_index: 4,
-              achievements: 101.0,
-              fc: "AP",
-              fs: "FSDX",
-              dx_score: 3500,
-              dx_rating: 26.2,
-              rate: "SSS+",
-              type: "dx"
-            },
-            {
-              id: 1004,
-              song_name: "CITRUS MONSTER",
-              level: "14",
-              level_index: 4,
-              achievements: 100.9,
-              fc: "AP",
-              fs: "FSDX",
-              dx_score: 3300,
-              dx_rating: 25.0,
-              rate: "SSS+",
-              type: "dx"
-            }
-          ]
-        };
-
-        const mockSuggestions = {
-          b35: ["SSS+ 14.0", "SSS 13.7", "SS+ 13.0"],
-          b15: ["SSS+ 14.2", "SSS 13.9", "SS+ 13.2"]
-        };
-
-        // 读取 b50.html 文件内容
-        const htmlPath = resolve(__dirname, '../assets/b50.html');
-        let htmlContent = readFileSync(htmlPath, 'utf-8');
-
-        // 将测试数据转换为 JavaScript 对象字面量，用于在客户端脚本中使用
-        const jsData = `
-          <script>
-            window.mockResp = ${JSON.stringify(mockUserData)};
-            window.mockAssetBase = "${this.assetBase}";
-            window.mockDataFrom = "TEST DATA";
-            window.mockSuggestions = ${JSON.stringify(mockSuggestions)};
-            
-            // 等待 Vue 应用加载完成后更新数据
-            document.addEventListener('DOMContentLoaded', function() {
-              if (window.app) {
-                window.app.resp = window.mockResp;
-                window.app.assetBase = window.mockAssetBase;
-                window.app.dataFrom = window.mockDataFrom;
-                window.app.suggestions = window.mockSuggestions;
+      if (this.assetPrefix === 'dev') {
+          if (filename === '/b50.html') {
+          // 准备测试数据
+          const mockUserData = {
+            name: "测试用户",
+            rating: 15865,
+            friend_code: 1234567890,
+            standard_total: 7850.5,
+            dx_total: 8015.0,
+            standard: [
+              {
+                id: 1001,
+                song_name: "FOUR DIMENSIONS",
+                level: "13",
+                level_index: 3,
+                achievements: 100.5,
+                fc: "FC+",
+                fs: "FS+",
+                dx_score: 2850,
+                dx_rating: 22.4,
+                rate: "SSS+",
+                type: "standard"
+              },
+              {
+                id: 1002,
+                song_name: "INTERNET OVERDOSE",
+                level: "14",
+                level_index: 4,
+                achievements: 100.8,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3200,
+                dx_rating: 24.1,
+                rate: "SSS+",
+                type: "dx"
               }
-            });
-          </script>
-        `;
+            ],
+            dx: [
+              {
+                id: 1003,
+                song_name: "INTERNET YAMERO",
+                level: "14+",
+                level_index: 4,
+                achievements: 101.0,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3500,
+                dx_rating: 26.2,
+                rate: "SSS+",
+                type: "dx"
+              },
+              {
+                id: 1004,
+                song_name: "CITRUS MONSTER",
+                level: "14",
+                level_index: 4,
+                achievements: 100.9,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3300,
+                dx_rating: 25.0,
+                rate: "SSS+",
+                type: "dx"
+              }
+            ]
+          };
 
-        // 将脚本注入到 </body> 标签前
-        htmlContent = htmlContent.replace('</body>', jsData + '</body>');
+          const mockSuggestions = {
+            b35: ["SSS+ 14.0", "SSS 13.7", "SS+ 13.0"],
+            b15: ["SSS+ 14.2", "SSS 13.9", "SS+ 13.2"]
+          };
 
-        // 设置响应头
-        koaCtx.set('Content-Type', 'text/html');
-        koaCtx.body = htmlContent;
+          // 读取 b50.html 文件内容
+          const htmlPath = resolve(__dirname, '../assets/b50.html');
+          let htmlContent = readFileSync(htmlPath, 'utf-8');
+
+          // 将测试数据转换为 JavaScript 对象字面量，用于在客户端脚本中使用
+          const jsData = `
+            <script>
+              window.mockResp = ${JSON.stringify(mockUserData)};
+              window.mockAssetBase = "${this.assetBase}";
+              window.mockDataFrom = "TEST DATA";
+              window.mockSuggestions = ${JSON.stringify(mockSuggestions)};
+              
+              // 等待 Vue 应用加载完成后更新数据
+              document.addEventListener('DOMContentLoaded', function() {
+                if (window.app) {
+                  window.app.resp = window.mockResp;
+                  window.app.assetBase = window.mockAssetBase;
+                  window.app.dataFrom = window.mockDataFrom;
+                  window.app.suggestions = window.mockSuggestions;
+                }
+              });
+            </script>
+          `;
+
+          // 将脚本注入到 </body> 标签前
+          htmlContent = htmlContent.replace('</body>', jsData + '</body>');
+
+          // 设置响应头
+          koaCtx.set('Content-Type', 'text/html');
+          koaCtx.body = htmlContent;
+        } else {
+            return koaSend(koaCtx, filename, {
+                root: resolve(__dirname, '../assets'),
+                // immutable: true
+              });
+          }
       } else {
         return koaSend(koaCtx, filename, {
             root: resolve(__dirname, '../assets'),
