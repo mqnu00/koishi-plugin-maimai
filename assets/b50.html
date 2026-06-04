@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Maimai B50 Rating</title>
     <style>
         @font-face {
             font-family: TT-Shin-Go;
@@ -21,122 +21,251 @@
             src: url(./fonts/TTZhongYuanGB3.ttf);
         }
 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 18px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            font-family: 'TT-Shin-Go', sans-serif;
         }
 
-        html,
-        body {
-            margin: 0;
-            width: fit-content;
-        }
-
-        p {
-            margin: 0;
-            font-family: 'TT-Shin-Go';
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 80, 200, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(80, 150, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, rgba(255, 100, 150, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
         }
 
         #app {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            min-height: 1000px;
-            min-width: 1310px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            height: auto;
+            width: fit-content;
             position: relative;
-            padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .card {
             display: flex;
             align-items: center;
-            width: 300px;
-            height: 120px;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            background: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 310px;
+            height: 130px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
             overflow: visible;
+            position: relative;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.05) 100%);
+            border-radius: 16px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35),
+                        0 0 30px rgba(120, 80, 200, 0.15),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.03), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .card:hover::after {
+            animation: rotate 3s linear infinite;
+            opacity: 1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         .cover-container {
-            width: 120px;
-            height: 120px;
+            width: 130px;
+            height: 130px;
             flex-shrink: 0;
+            position: relative;
+            overflow: visible;
+            border-radius: 16px 0 0 16px;
+            z-index: 1;
+        }
+
+        .cover-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+            border-radius: 16px 0 0 16px;
+        }
+
+        .cover-container .rank {
+            z-index: 2;
         }
 
         .cover-container img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover .cover-container img {
+            transform: scale(1.1);
         }
 
         .song-info {
+            width: 200px;
             flex: 1;
-            padding: 10px 50px 10px 10px; /* 右侧留出空间给标识 */
+            padding: 12px 12px 12px 12px;
             position: relative;
-            width: 170px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 1;
         }
 
         .rank {
             position: absolute;
-            top: -8px;
-            right: -8px;
+            top: 4px;
+            left: 4px;
             font-family: Impact, sans-serif;
-            font-size: 18px;
+            font-size: 14px;
             font-weight: bold;
-            -webkit-text-stroke: 1px #fff;
-            background: rgba(255, 255, 255, 0.15);
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 28px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 10;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
             transition: all 0.3s ease;
+        }
+
+        .card:hover .rank {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
         }
 
         .song-title {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 18px;
-            margin-bottom: 5px;
-            width: 100%;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .song-title small {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-left: 4px;
         }
 
         .achievements {
-            font-size: 16px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
             margin: 3px 0;
+            font-weight: 600;
         }
 
         .rate {
-            font-size: 18px;
+            font-size: 13px;
             text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
             margin: 3px 0;
+            letter-spacing: 0.5px;
         }
 
         .level {
-            font-size: 14px;
-            margin: 3px 0;
-            background: rgba(255, 255, 255, 0.25);
+            font-size: 13px;
+            margin: 4px 0;
+            background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
-            padding: 2px 8px;
-            border-radius: 6px;
-            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .level {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
         }
 
         .type-icon {
@@ -146,54 +275,109 @@
         }
 
         .container {
-            margin-top: 15px;
+            margin-top: 20px;
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 15px;
             width: 100%;
-            padding: 10px;
+            padding: 15px;
         }
 
-        .info {
-            position: absolute;
-            text-wrap: nowrap;
-            /* max-width: 190px; */
-        }
-
-        .info p {
-            padding-bottom: 8px;
-        }
-        
         .header {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
-        
-        .header h1 {
-            margin: 5px 0;
-            font-size: 32px;
-            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+
+        .header-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 100, 150, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .player-info {
+            flex: 1;
+            z-index: 1;
+        }
+
+        .player-info h2 {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .player-info h1 {
+            font-size: 42px;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4, #ffecd2);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: none;
+            background-clip: text;
+            margin: 0 0 12px 0;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(255, 154, 158, 0.3);
         }
 
-        .header h2 {
-            margin: 10px 0;
-            color: rgba(255, 255, 255, 0.85);
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        .rating-display {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
         }
-        
+
+        .rating-display h2 {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .rating-display .rating-value {
+            font-size: 48px;
+            font-family: Impact, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+            text-shadow: 0 0 40px rgba(102, 126, 234, 0.5);
+        }
+
         .suggestions {
             display: flex;
-            justify-content: space-around;
-            margin-top: 20px;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            gap: 40px;
+            z-index: 1;
         }
 
         .suggestion-section {
@@ -201,30 +385,109 @@
         }
 
         .suggestion-section h3 {
-            margin: 10px 0;
-            color: rgba(255, 255, 255, 0.9);
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            font-weight: 400;
         }
-        
+
+        .suggestion-section p {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 6px 0;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .suggestion-section p:hover {
+            color: #ff9a9e;
+        }
+
         .song-type {
-            position: fixed;
-            top: -15px;
-            right: -15px;
+            position: absolute;
+            top: -12px;
+            right: -12px;
             font-family: Impact, sans-serif;
-            font-size: 12px;
-            -webkit-text-stroke: 1px #fff;
-            background: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            font-size: 11px;
+            font-weight: bold;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.6);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             border-radius: 50%;
-            width: 30px;
-            height: 30px;
+            width: 36px;
+            height: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 10;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .song-type {
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .section-header::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .section-header .section-total {
+            margin-left: auto;
+            font-size: 20px;
+            font-family: Impact, sans-serif;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .fc-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            margin-left: 4px;
+        }
+
+        .fs-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            margin-left: 4px;
         }
     </style>
 </head>
@@ -232,57 +495,83 @@
 <body>
     <div id="app">
         <div class="header">
-            <div class="suggestions">
-                <div class="suggestion-section">
+            <div class="header-card">
+                <div class="player-info">
                     <h2>RATING DETAIL OF</h2>
-                    <h1>{{resp?.name ?? ""}}</h1>
-                    <h2>RATING</h2>
-                    <h1>{{resp?.rating}}</h1>
+                    <h1>{{resp?.name ?? "Player"}}</h1>
+                    <div class="rating-display">
+                        <h2>RATING</h2>
+                        <span class="rating-value">{{resp?.rating ?? "0"}}</span>
+                    </div>
                 </div>
-                <div class="suggestion-section">
-                    <h3>B35 推分</h3>
-                    <p v-for="item in suggestions.b35" style="font-size: 28px">{{item}}</p>
-                </div>
-                <div class="suggestion-section">
-                    <h3>B15 推分</h3>
-                    <p v-for="item in suggestions.b15" style="font-size: 28px">{{item}}</p>
+                <div class="suggestions">
+                    <div class="suggestion-section">
+                        <h3>B35 推分</h3>
+                        <p v-for="item in suggestions.b35" :key="'b35-'+item">{{item}}</p>
+                    </div>
+                    <div class="suggestion-section">
+                        <h3>B15 推分</h3>
+                        <p v-for="item in suggestions.b15" :key="'b15-'+item">{{item}}</p>
+                    </div>
                 </div>
             </div>
         </div>
-        <p style="margin-top: 10px;">B35 {{ resp.standard.reduce((sum, item) => sum + item.dx_rating, 0) }}</p>
-        <div class="container" v-if="resp?.standard">
-            <div v-for="(v,i) in resp.standard" class="card" :style="{'background-color': DIFF_COLORS[v.level_index]}">
-                <div class="cover-container">
-                    <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" />
+        
+        <div v-if="resp?.standard">
+            <div class="section-header">
+                <h2>Standard B35</h2>
+                <span class="section-total">{{Math.floor(resp.standard.reduce((sum, item) => sum + item.dx_rating, 0))}}</span>
+            </div>
+            <div class="container">
+                <div v-for="(v,i) in resp.standard" class="card" :style="{'background': getCardBackground(v.level_index)}">
+                    <div class="cover-container">
+                        <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" :alt="v.song_name" />
+                        <p class="rank">{{i+1}}</p>
+                    </div>
+                    <div class="song-info">
+                        <p class="song-title">{{v.song_name}}</p>
+                        <p class="achievements">{{v.achievements}}%</p>
+                        <p class="rate">
+                            {{v.rate}}
+                            <span v-if="v.fc" class="fc-badge">FC</span>
+                            <span v-if="v.fs" class="fs-badge">FS</span>
+                        </p>
+                        <p class="level" :style="{color: DIFF_COLORS[v.level_index]}">
+                            <span>{{LEVEL_LABELS[v.level_index]}}</span>
+                            <span>{{v.level}}</span>
+                        </p>
+                    </div>
+                    <p class="song-type">{{v.type === 'dx' ? 'DX' : 'STD'}}</p>
                 </div>
-                <div class="song-info">
-                    <p class="song-title">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
-                    <p class="song-title">{{v.song_name}} {{v.achievements}}%</p>
-                    <!-- <p class="achievements"></p> -->
-                    <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
-                    <p style="text-shadow: 1px 1px black" class="level text-shadow"
-                        :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
-                    </p>
-                </div>
-                <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
             </div>
         </div>
-        <p style="margin-top: 10px;">B15 {{ resp.dx.reduce((sum, item) => sum + item.dx_rating, 0) }}</p>
-        <div class="container" v-if="resp?.dx">
-            <div v-for="(v,i) in resp.dx" class="card" :style="{'background-color': DIFF_COLORS[v.level_index]}">
-                <div class="cover-container">
-                    <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" />
+        
+        <div v-if="resp?.dx">
+            <div class="section-header">
+                <h2>DX B15</h2>
+                <span class="section-total">{{Math.floor(resp.dx.reduce((sum, item) => sum + item.dx_rating, 0))}}</span>
+            </div>
+            <div class="container">
+                <div v-for="(v,i) in resp.dx" class="card" :style="{'background': getCardBackground(v.level_index)}">
+                    <div class="cover-container">
+                        <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" :alt="v.song_name" />
+                        <p class="rank">{{i+1}}</p>
+                    </div>
+                    <div class="song-info">
+                        <p class="song-title">{{v.song_name}}</p>
+                        <p class="achievements">{{v.achievements}}%</p>
+                        <p class="rate">
+                            {{v.rate}}
+                            <span v-if="v.fc" class="fc-badge">FC</span>
+                            <span v-if="v.fs" class="fs-badge">FS</span>
+                        </p>
+                        <p class="level" :style="{color: DIFF_COLORS[v.level_index]}">
+                            <span>{{LEVEL_LABELS[v.level_index]}}</span>
+                            <span>{{v.level}}</span>
+                        </p>
+                    </div>
+                    <p class="song-type">{{v.type === 'dx' ? 'DX' : 'STD'}}</p>
                 </div>
-                <div class="song-info">
-                    <p class="song-title">#{{i+1}} - {{Math.floor(v.dx_rating)}}</p>
-                    <p class="song-title">{{v.song_name}} {{v.achievements}}%</p>
-                    <!-- <p class="achievements"></p> -->
-                    <p class="rate">{{v.rate}} {{v.fc}} {{v.fs}}</p>
-                    <p style="text-shadow: 1px 1px black" class="level text-shadow"
-                        :style="{color: DIFF_COLORS[v.level_index]}">{{LEVEL_LABELS[v.level_index]}} {{v.level}}
-                    </p>
-                </div>
-                <p class="song-type">{{v.type === 'dx' ? 'DX' : '标准'}}</p>
             </div>
         </div>
     </div>
@@ -294,19 +583,30 @@
         }
     </script>
     <script type="module">
-        import { createApp, ref } from 'vue'
+        import { createApp } from 'vue'
 
         window.app = createApp({
             data: () => ({
                 assetBase: '',
                 resp: null,
                 dataFrom: '',
-                suggestions: [[], []]
+                suggestions: { b35: [], b15: [] }
             }),
             setup() {
+                const DIFF_COLORS = ['#45c124', '#ffba01', '#ff5a66', '#8631c8', '#d9c5e9']
+                const LEVEL_LABELS = ["Basic", "Advanced", "Expert", "Master", "Re:MASTER"]
+                
+                const getCardBackground = (levelIndex) => {
+                    const colors = DIFF_COLORS
+                    const baseColor = colors[levelIndex] || colors[0]
+                    // 返回带有级别颜色的背景，同时保持半透明效果
+                    return `linear-gradient(145deg, ${baseColor}cc, ${baseColor}66)`
+                }
+                
                 return {
-                    DIFF_COLORS: ['rgb(69, 193, 36)', 'rgb(255, 186, 1)', 'rgb(255, 90, 102)', 'rgb(134, 49, 200)', 'rgb(217, 197, 233)'],
-                    LEVEL_LABELS: ["Basic", "Advanced", "Expert", "Master", "Re:MASTER"]
+                    DIFF_COLORS,
+                    LEVEL_LABELS,
+                    getCardBackground
                 }
             }
         }).mount('#app')

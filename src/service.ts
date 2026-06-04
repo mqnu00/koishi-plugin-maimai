@@ -242,14 +242,11 @@ export class Maimai extends Service {
       // @ts-ignore
       window.app.suggestions = suggestions;
     }, b40, this.assetBase, dataFrom, suggestions);
-    const body = await page.$('body');
-    const clip = await body.boundingBox();
-
     await page.waitForNetworkIdle({
       idleTime: 10
     });
     let r = await page.screenshot({
-      clip,
+      fullPage: true,
       type: "jpeg",
       quality: 90
     });
@@ -362,6 +359,67 @@ export class Maimai extends Service {
             ],
             dx: [
               {
+                id: 1003,
+                song_name: "INTERNET YAMERO",
+                level: "14+",
+                level_index: 4,
+                achievements: 101.0,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3500,
+                dx_rating: 26.2,
+                rate: "SSS+",
+                type: "dx"
+              },
+              {
+                id: 1003,
+                song_name: "INTERNET YAMERO",
+                level: "14+",
+                level_index: 4,
+                achievements: 101.0,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3500,
+                dx_rating: 26.2,
+                rate: "SSS+",
+                type: "dx"
+              },{
+                id: 1003,
+                song_name: "INTERNET YAMERO",
+                level: "14+",
+                level_index: 4,
+                achievements: 101.0,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3500,
+                dx_rating: 26.2,
+                rate: "SSS+",
+                type: "dx"
+              },{
+                id: 1003,
+                song_name: "INTERNET YAMERO",
+                level: "14+",
+                level_index: 4,
+                achievements: 101.0,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3500,
+                dx_rating: 26.2,
+                rate: "SSS+",
+                type: "dx"
+              },{
+                id: 1003,
+                song_name: "INTERNET YAMERO",
+                level: "14+",
+                level_index: 4,
+                achievements: 101.0,
+                fc: "AP",
+                fs: "FSDX",
+                dx_score: 3500,
+                dx_rating: 26.2,
+                rate: "SSS+",
+                type: "dx"
+              },{
                 id: 1003,
                 song_name: "INTERNET YAMERO",
                 level: "14+",
