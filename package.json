@@ -1,7 +1,7 @@
 {
   "name": "@mqn00/koishi-plugin-maimai",
   "description": "舞萌 DX 功能插件；调整b50样式",
-  "version": "2.2.10",
+  "version": "2.2.11",
   "main": "lib/index.js",
   "typings": "lib/index.d.ts",
   "files": [
