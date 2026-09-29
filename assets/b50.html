@@ -173,6 +173,15 @@
             transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
+        /* 封面缺失时的占位：避免破图图标与 alt 文本溢出到卡片外 */
+        .cover-container.cover-missing::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px 0 0 16px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+        }
+
         .card:hover .cover-container img {
             transform: scale(1.1);
         }
@@ -525,7 +534,7 @@
             <div class="container">
                 <div v-for="(v,i) in resp.standard" class="card" :style="{'background': getCardBackground(v.level_index)}">
                     <div class="cover-container">
-                        <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" :alt="v.song_name" />
+                        <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" :alt="v.song_name" @error="onCoverError" />
                         <p class="rank">{{i+1}}</p>
                     </div>
                     <div class="song-info">
@@ -554,7 +563,7 @@
             <div class="container">
                 <div v-for="(v,i) in resp.dx" class="card" :style="{'background': getCardBackground(v.level_index)}">
                     <div class="cover-container">
-                        <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" :alt="v.song_name" />
+                        <img :src="`${assetBase}maimaidx/covers/${v.id}.png`" :alt="v.song_name" @error="onCoverError" />
                         <p class="rank">{{i+1}}</p>
                     </div>
                     <div class="song-info">
@@ -602,11 +611,20 @@
                     // 返回带有级别颜色的背景，同时保持半透明效果
                     return `linear-gradient(145deg, ${baseColor}cc, ${baseColor}66)`
                 }
+
+                // 封面下载失败时，浏览器会画出破图图标并把 alt 文本糊在卡片上，
+                // 这里隐藏 img 并让 .cover-container 显示占位底色
+                const onCoverError = (e) => {
+                    const img = e.target
+                    img.style.display = 'none'
+                    img.parentElement.classList.add('cover-missing')
+                }
                 
                 return {
                     DIFF_COLORS,
                     LEVEL_LABELS,
-                    getCardBackground
+                    getCardBackground,
+                    onCoverError
                 }
             }
         }).mount('#app')

@@ -230,28 +230,52 @@ export class Maimai extends Service {
       suggestions['b15'] = this.suggestions(b40.dx[b40.dx.length - 1].dx_rating)
     }
     let page = await this.ctx.puppeteer.page();
-    await page.goto(`${this.assetBase}maimaidx/assets/b50.html`);
-    await page.setViewport({ ...page.viewport(), deviceScaleFactor: 1 });
-    await page.evaluate((data, assetBase, dataFrom, suggestions) => {
-      // @ts-ignore
-      window.app.resp = data;
-      // @ts-ignore
-      window.app.assetBase = assetBase;
-      // @ts-ignore
-      window.app.dataFrom = dataFrom;
-      // @ts-ignore
-      window.app.suggestions = suggestions;
-    }, b40, this.assetBase, dataFrom, suggestions);
-    await page.waitForNetworkIdle({
-      idleTime: 10
-    });
-    let r = await page.screenshot({
-      fullPage: true,
-      type: "jpeg",
-      quality: 90
-    });
-    await page.close()
-    return r;
+    try {
+      // 视口要在导航前定好：b50 页面是 5 列 × 310px 的固定宽度布局(约 1830px)，
+      // 导航后再改视口会多一次重排。截图用 fullPage，尺寸由内容决定。
+      await page.setViewport({ width: 1280, height: 768, deviceScaleFactor: 1 });
+      await page.goto(`${this.assetBase}maimaidx/assets/b50.html`);
+      // 页面里的 Vue 是从 CDN 加载的 module script，必须等 window.app 就绪再注入数据，
+      // 否则 window.app 为 undefined 会直接抛 TypeError
+      await page.waitForFunction(() => !!(window as any).app, { timeout: 30000 });
+      await page.evaluate((data, assetBase, dataFrom, suggestions) => {
+        // @ts-ignore
+        window.app.resp = data;
+        // @ts-ignore
+        window.app.assetBase = assetBase;
+        // @ts-ignore
+        window.app.dataFrom = dataFrom;
+        // @ts-ignore
+        window.app.suggestions = suggestions;
+      }, b40, this.assetBase, dataFrom, suggestions);
+
+      // 等 Vue 渲染出卡片、字体加载完、以及所有封面图落地。
+      // 封面是由本插件的服务端按需下载后转发的，首次出图可能很慢；
+      // 原来的 waitForNetworkIdle({ idleTime: 10 }) 只要 30s 默认超时就会让整个出图失败，
+      // 而空闲判定(10ms)也可能在图片还没开始请求时就返回，导致截图里封面大片空白。
+      try {
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForFunction(() => {
+          const cards = document.querySelectorAll('.card');
+          if (!cards.length) return false;
+          const imgs = Array.from(document.querySelectorAll('.card img')) as HTMLImageElement[];
+          if (imgs.length < cards.length) return false;
+          return imgs.every((img) => img.complete);
+        }, { timeout: 60000, polling: 200 });
+      } catch (e) {
+        this.logger.warn('b50 资源未在超时内全部就绪，仍然继续截图: %s', e.message);
+      }
+
+      let r = await page.screenshot({
+        fullPage: true,
+        type: "jpeg",
+        quality: 90
+      });
+      return r;
+    } finally {
+      // 出图失败时也要回收页面，否则会不断泄漏 puppeteer 的 page
+      await page.close().catch(() => {});
+    }
   }
 
   async ensureCover(_id: string | number) {
